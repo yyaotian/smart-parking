@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Car Finder — Mall Smart Parking</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      margin: 0;
+      background-color: #12151c;
+      color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .top-bar {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #1e293b;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    h1 { margin: 0 0 6px 0; font-size: 1.6rem; }
+    p.subtitle { margin: 0; color: #94a3b8; font-size: 0.95rem; }
+
+    .nav-link {
+      background: #1e293b;
+      color: #93c5fd;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .nav-link:hover { background: #334155; }
+
+    /* Customer Search Card */
+    .search-card {
+      background: #1e2430;
+      border: 1px solid #2e3748;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      width: 100%;
+      max-width: 1200px;
+      margin-bottom: 22px;
+    }
+    .search-card h2 {
+      margin-top: 0;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #2563eb;
+      color: white;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .form-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    input, button {
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid #3b465c;
+      font-size: 1rem;
+    }
+    input[type="text"] {
+      background: #0f131a;
+      color: white;
+      flex: 1;
+      min-width: 220px;
+    }
+    input::placeholder { color: #64748b; }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover { background: #1d4ed8; }
+
+    .result-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: #0f131a;
+      border-left: 4px solid #3b82f6;
+      font-size: 0.95rem;
+      min-height: 52px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      justify-content: space-between;
+    }
+    .result-box.success { border-left-color: #22c55e; color: #86efac; }
+    .result-box.paid-box { border-left-color: #38bdf8; color: #bae6fd; }
+    .result-box.overstay-box { border-left-color: #f59e0b; color: #fde68a; }
+    .result-box.error { border-left-color: #ef4444; color: #fca5a5; }
+
+    .billing-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .fee-pill {
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid #22c55e;
+      color: #dcfce7;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .grace-timer-pill {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid #38bdf8;
+      color: #e0f2fe;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.4px;
+    }
+    .pay-now-btn {
+      background: #16a34a;
+      color: #ffffff;
+      padding: 8px 16px;
+      font-size: 0.92rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.4);
+    }
+    .pay-now-btn:hover { background: #15803d; }
+
+    /* Payment Gateway Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      background: #1a202c;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 440px;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.65);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-header h3 { margin: 0; font-size: 1.2rem; color: #f8fafc; }
+    .close-modal {
+      background: transparent;
+      color: #94a3b8;
+      font-size: 1.3rem;
+      padding: 2px 8px;
+    }
+    .verify-box {
+      background: #0f131a;
+      border: 1px solid #2d3748;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    .verify-row {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #1e293b;
+      padding: 4px 0;
+    }
+    .verify-row:last-child { border-bottom: none; }
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0 14px 0;
+    }
+    .method-btn {
+      background: #0f131a;
+      border: 1.5px solid #334155;
+      color: #cbd5e1;
+      padding: 10px 6px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      text-align: center;
+      cursor: pointer;
+    }
+    .method-btn.selected {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      color: #ffffff;
+    }
+    .confirm-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+    .confirm-check input { margin-top: 3px; }
+    .submit-pay-btn {
+      width: 100%;
+      background: #16a34a;
+      padding: 12px;
+      font-size: 1rem;
+    }
+    .submit-pay-btn:disabled {
+      background: #334155;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    /* Floor & Zone Switcher Bar */
+    .zone-bar {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .zone-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .zone-btn {
+      background: #1e2430;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .zone-btn:hover { background: #2d3748; }
+    .zone-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #60a5fa;
+    }
+    .rate-note {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      background: #1e2430;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #2e3748;
+    }
+
+    /* 2D Parking Map Container */
+    .map-wrapper {
+      width: 100%;
+      max-width: 1200px;
+      overflow-x: auto;
+      background: #1e2430;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #2e3748;
+    }
+    .legend {
+      display: flex;
+      gap: 18px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      flex-wrap: wrap;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+
+    .parking-lot {
+      display: flex;
+      background: #474a51;
+      border: 4px solid #eab308;
+      border-radius: 6px;
+      min-width: 1080px;
+      position: relative;
+      overflow: hidden;
+    }
+    .slots-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .slot-row {
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+    }
+
+    .slot {
+      height: 195px;
+      border-right: 3px solid #eab308;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 3px;
+      position: relative;
+      transition: background 0.25s ease;
+    }
+    .slot:last-child { border-right: none; }
+    .top-row .slot { border-bottom: 3px solid #eab308; }
+    .bottom-row .slot { border-top: 3px solid #eab308; }
+
+    .slot-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      z-index: 2;
+    }
+    .slot-num {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #f8fafc;
+      letter-spacing: 0.5px;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    }
+    .accessible-icon {
+      background: #eab308;
+      color: #1e293b;
+      font-weight: bold;
+      font-size: 0.9rem;
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .car-wrapper {
+      position: relative;
+      width: 80px;
+      height: 144px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.65));
+      transition: transform 0.25s ease, opacity 0.2s ease;
+    }
+    .car-svg { width: 100%; height: 100%; }
+    .bottom-row .car-svg { transform: rotate(180deg); }
+
+    .driving-layer, .walking-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .driving-layer { z-index: 20; }
+    .walking-layer { z-index: 15; width: 100%; height: 100%; }
+
+    .walk-path-line {
+      fill: none;
+      stroke: #4ade80;
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 10 10;
+      animation: march 0.8s linear infinite;
+      filter: drop-shadow(0 0 6px rgba(34, 197, 94, 0.9));
+    }
+    @keyframes march {
+      to { stroke-dashoffset: -20; }
+    }
+
+    .moving-car {
+      position: absolute;
+      width: 80px;
+      height: 144px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.75));
+      transform-origin: center center;
+      will-change: transform, left, top;
+    }
+
+    .plate-tag {
+      position: absolute;
+      background: rgba(15, 23, 42, 0.92);
+      color: #94a3b8;
+      border: 1.5px solid #64748b;
+      border-radius: 5px;
+      padding: 3px 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.7);
+      white-space: nowrap;
+      z-index: 3;
+    }
+
+    .slot.occupied { background: rgba(239, 68, 68, 0.10); }
+    .slot.available .status-text {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #86efac;
+      opacity: 0.75;
+      letter-spacing: 0.8px;
+      margin: auto;
+    }
+
+    .slot.target-car {
+      background: rgba(34, 197, 94, 0.32) !important;
+      box-shadow: inset 0 0 0 3px #22c55e;
+      animation: pulse 1.4s infinite;
+    }
+    .slot.target-car .plate-tag {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #dcfce7;
+      transform: scale(1.12);
+    }
+    @keyframes pulse {
+      0% { background-color: rgba(34, 197, 94, 0.22); }
+      50% { background-color: rgba(34, 197, 94, 0.50); }
+      100% { background-color: rgba(34, 197, 94, 0.22); }
+    }
+
+    .road-lane {
+      height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      position: relative;
+    }
+    .road-line {
+      width: 100%;
+      border-top: 4px dashed #f8fafc;
+      opacity: 0.85;
+    }
+    .crosswalk {
+      width: 78px;
+      border-left: 3px solid #eab308;
+      background: repeating-linear-gradient(
+        to bottom,
+        #f8fafc 0px,
+        #f8fafc 12px,
+        #474a51 12px,
+        #474a51 24px
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .entrance-label {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      background: #0f172a;
+      color: #eab308;
+      padding: 8px 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 4px;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <h1>Mall Smart Parking</h1>
+    <p class="subtitle">Locate your vehicle, view walking directions, and pay parking fees before exiting</p>
+  </div>
+
+  <!-- CUSTOMER CAR FINDER -->
+  <div class="search-card">
+    <h2>Find My Car & Instant Payment <span class="badge">Customer Portal</span></h2>
+    <p style="font-size: 0.85rem; color: #94a3b8; margin: 4px 0 0 0;">
+      Enter your license plate to auto-switch to your floor/zone, show walking directions, and pay your parking fee.
+    </p>
+    <div class="form-row">
+      <input type="text" id="searchPlate" placeholder="Enter Plate or Numbers (e.g. VAB 1234 or 1234)" onkeydown="if(event.key==='Enter') findMyCar()" />
+      <button onclick="findMyCar()">Locate My Vehicle</button>
+    </div>
+    <div id="searchResult" class="result-box">
+      <span>Enter your plate number above to find your car and parking fee.</span>
+    </div>
+  </div>
+
+  <!-- FLOOR & ZONE SELECTOR -->
+  <div class="zone-bar">
+    <div class="zone-tabs" id="zoneTabs">
+      <button class="zone-btn active" onclick="selectZone('B1', 'A')">Basement B1 — Zone A</button>
+      <button class="zone-btn" onclick="selectZone('B1', 'B')">Basement B1 — Zone B</button>
+      <button class="zone-btn" onclick="selectZone('B2', 'A')">Basement B2 — Zone A</button>
+      <button class="zone-btn" onclick="selectZone('B2', 'B')">Basement B2 — Zone B</button>
+    </div>
+    <div class="rate-note">
+      🇲🇾 Mall Rates: <b>First 15m FREE</b> • 1st Hr: <b>RM 2.00</b> • Next Hrs: <b>RM 1.00/hr</b> • <b>15m Exit Grace</b> after payment
+    </div>
+  </div>
+
+  <!-- 2D PARKING GRID MAP -->
+  <div class="map-wrapper">
+    <div class="legend">
+      <div class="legend-item"><span class="dot" style="background:#474a51; border:1px solid #86efac;"></span> Empty Slot</div>
+      <div class="legend-item"><span class="dot" style="background:#3b82f6; border:1px solid #93c5fd;"></span> Occupied</div>
+      <div class="legend-item"><span class="dot" style="background:#22c55e;"></span> Your Car & Walking Path</div>
+      <div class="legend-item"><span class="dot" style="background:#eab308;"></span> Accessible / OKU Slot</div>
+    </div>
+
+    <div class="parking-lot" id="parkingLot">
+      <div class="slots-area" id="slotsArea">
+        <svg class="walking-layer" id="walkingLayer"></svg>
+        <div class="driving-layer" id="drivingLayer"></div>
+        <div class="slot-row top-row" id="topRow"></div>
+        <div class="road-lane" id="roadLane"><div class="road-line"></div></div>
+        <div class="slot-row bottom-row" id="bottomRow"></div>
+      </div>
+
+      <div class="crosswalk" id="crosswalk">
+        <span class="entrance-label">MALL ENTRANCE</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTANT PAYMENT MODAL (With Anti-Mistake Verification) -->
+  <div class="modal-overlay" id="paymentModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Confirm & Pay Parking</h3>
+        <button class="close-modal" onclick="closePaymentModal()">✕</button>
+      </div>
+
+      <div class="verify-box" id="modalVerifyDetails"></div>
+
+      <div style="font-size: 0.85rem; color: #94a3b8; font-weight: 600;">Select Payment Method:</div>
+      <div class="method-grid">
+        <div class="method-btn selected" onclick="selectPayMethod(this, 'TnG eWallet')">💙 TnG eWallet</div>
+        <div class="method-btn" onclick="selectPayMethod(this, 'DuitNow QR')">🩷 DuitNow QR</div>
+        <div class="method-btn" onclick="selectPayMethod(this, 'Visa / Mastercard')">💳 Card</div>
+      </div>
+
+      <label class="confirm-check">
+        <input type="checkbox" id="confirmPlateCheck" onchange="togglePaySubmit()" />
+        <span>I confirm this is my vehicle plate and parking bay (payments are non-refundable).</span>
+      </label>
+
+      <button class="submit-pay-btn" id="confirmPayBtn" disabled onclick="processPayment()">
+        Pay Now
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let currentFloor = "B1";
+    let currentZone = "A";
+    let targetCar = null; // Full car billing & location object
+    let selectedPayMethod = "TnG eWallet";
+    let graceInterval = null;
+    let remainingGraceSeconds = 0;
+    let previousSlots = null;
+    const activeAnimations = new Set();
+
+    const CAR_COLORS = [
+      { body: "#e2e8f0", roof: "#cbd5e1", accent: "#94a3b8" },
+      { body: "#3b82f6", roof: "#2563eb", accent: "#1d4ed8" },
+      { body: "#ef4444", roof: "#dc2626", accent: "#b91c1c" },
+      { body: "#1e293b", roof: "#0f172a", accent: "#334155" },
+      { body: "#f8fafc", roof: "#e2e8f0", accent: "#cbd5e1" },
+      { body: "#64748b", roof: "#475569", accent: "#334155" }
+    ];
+
+    function selectZone(floor, zone) {
+      currentFloor = floor;
+      currentZone = zone;
+      previousSlots = null;
+
+      document.querySelectorAll(".zone-btn").forEach(btn => {
+        const label = `Basement ${floor} — Zone ${zone}`;
+        btn.classList.toggle("active", btn.textContent === label);
+      });
+
+      loadParkingMap(true);
+    }
+
+    function getTopDownCarSVG(slotNum, isTarget) {
+      const paint = isTarget
+        ? { body: "#22c55e", roof: "#16a34a", accent: "#15803d" }
+        : CAR_COLORS[slotNum % CAR_COLORS.length];
+
+      return `
+        <svg class="car-svg" viewBox="0 0 90 160" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 10 52 L 3 56 L 4 64 L 11 62 Z" fill="${paint.body}" stroke="#0f172a" stroke-width="1.5"/>
+          <path d="M 80 52 L 87 56 L 86 64 L 79 62 Z" fill="${paint.body}" stroke="#0f172a" stroke-width="1.5"/>
+          <rect x="11" y="6" width="68" height="148" rx="20" fill="${paint.body}" stroke="#0f172a" stroke-width="2.5"/>
+          <path d="M 24 18 L 28 44 M 66 18 L 62 44" stroke="${paint.accent}" stroke-width="2" stroke-linecap="round"/>
+          <path d="M 19 46 Q 45 36 71 46 L 65 66 Q 45 61 25 66 Z" fill="#0f172a"/>
+          <path d="M 25 48 Q 40 43 52 46 L 47 56 Q 36 54 27 56 Z" fill="rgba(255,255,255,0.14)"/>
+          <path d="M 16 68 L 22 70 L 22 114 L 16 117 Z" fill="#0f172a"/>
+          <path d="M 74 68 L 68 70 L 68 114 L 74 117 Z" fill="#0f172a"/>
+          <rect x="23" y="66" width="44" height="48" rx="9" fill="${paint.roof}" stroke="${paint.accent}" stroke-width="1.5"/>
+          <path d="M 24 115 Q 45 119 66 115 L 70 135 Q 45 142 20 135 Z" fill="#0f172a"/>
+          <path d="M 17 12 Q 26 8 34 13 L 30 19 Q 22 16 16 18 Z" fill="#fef08a"/>
+          <path d="M 73 12 Q 64 8 56 13 L 60 19 Q 68 16 74 18 Z" fill="#fef08a"/>
+          <path d="M 17 146 Q 26 150 35 147 L 33 142 Q 24 144 18 141 Z" fill="#ef4444"/>
+          <path d="M 73 146 Q 64 150 55 147 L 57 142 Q 66 144 72 141 Z" fill="#ef4444"/>
+        </svg>
+      `;
+    }
+
+    function getSlotGeometry(slotNum) {
+      const slotsArea = document.getElementById("slotsArea");
+      const slotEl = document.getElementById(`slot-${slotNum}`);
+      const roadEl = document.getElementById("roadLane");
+      if (!slotsArea || !slotEl || !roadEl) return null;
+
+      const areaRect = slotsArea.getBoundingClientRect();
+      const slotRect = slotEl.getBoundingClientRect();
+      const roadRect = roadEl.getBoundingClientRect();
+
+      const isTopRow = slotNum <= 25;
+      const targetX = (slotRect.left - areaRect.left) + (slotRect.width / 2) - 40;
+      const targetY = isTopRow
+        ? (slotRect.top - areaRect.top) + 10
+        : (slotRect.bottom - areaRect.top) - 154;
+
+      const roadCenterY = (roadRect.top - areaRect.top) + (roadRect.height / 2) - 72;
+      return { targetX, targetY, roadCenterY, isTopRow, slotRect, areaRect, roadRect };
+    }
+
+    function drawWalkingPath() {
+      const svg = document.getElementById("walkingLayer");
+      svg.innerHTML = "";
+
+      if (!targetCar || targetCar.floor !== currentFloor || targetCar.zone !== currentZone) {
+        return;
+      }
+
+      const geo = getSlotGeometry(targetCar.slot);
+      if (!geo) return;
+
+      const startX = geo.areaRect.width - 6;
+      const laneY = (geo.roadRect.top - geo.areaRect.top) + (geo.roadRect.height / 2);
+      const bayCenterX = (geo.slotRect.left - geo.areaRect.left) + (geo.slotRect.width / 2);
+      const bayEndY = geo.isTopRow
+        ? (geo.slotRect.bottom - geo.areaRect.top) - 24
+        : (geo.slotRect.top - geo.areaRect.top) + 24;
+
+      const points = `${startX},${laneY} ${bayCenterX},${laneY} ${bayCenterX},${bayEndY}`;
+      svg.innerHTML = `
+        <polyline points="${points}" class="walk-path-line" />
+        <circle cx="${startX - 8}" cy="${laneY}" r="6" fill="#22c55e" />
+        <circle cx="${bayCenterX}" cy="${bayEndY}" r="6" fill="#22c55e" />
+      `;
+    }
+
+    function animateCarDriveIn(slotNum, onComplete) {
+      const geo = getSlotGeometry(slotNum);
+      if (!geo) { if (onComplete) onComplete(); return; }
+
+      activeAnimations.add(slotNum);
+      const slotEl = document.getElementById(`slot-${slotNum}`);
+      const staticCar = slotEl ? slotEl.querySelector(".car-wrapper") : null;
+      if (staticCar) staticCar.style.opacity = "0";
+
+      const drivingLayer = document.getElementById("drivingLayer");
+      const car = document.createElement("div");
+      car.className = "moving-car";
+      const isTarget = targetCar && targetCar.floor === currentFloor && targetCar.zone === currentZone && targetCar.slot === slotNum;
+      car.innerHTML = `${getTopDownCarSVG(slotNum, isTarget)}`;
+
+      const startX = -110;
+      const laneY = geo.roadCenterY + 14;
+      const parkAngle = geo.isTopRow ? 0 : 180;
+
+      car.style.left = `${startX}px`;
+      car.style.top = `${laneY}px`;
+      car.style.transform = `rotate(90deg)`;
+      drivingLayer.appendChild(car);
+
+      const driveDuration = Math.max(650, Math.min(1300, (geo.targetX - startX) * 1.4));
+
+      const anim1 = car.animate([
+        { left: `${startX}px`, top: `${laneY}px`, transform: "rotate(90deg)" },
+        { left: `${geo.targetX}px`, top: `${laneY}px`, transform: "rotate(90deg)" }
+      ], { duration: driveDuration, easing: "cubic-bezier(0.25, 0.8, 0.4, 1)", fill: "forwards" });
+
+      anim1.onfinish = () => {
+        const anim2 = car.animate([
+          { left: `${geo.targetX}px`, top: `${laneY}px`, transform: "rotate(90deg)" },
+          { left: `${geo.targetX}px`, top: `${geo.targetY}px`, transform: `rotate(${parkAngle}deg)` }
+        ], { duration: 550, easing: "ease-in-out", fill: "forwards" });
+
+        anim2.onfinish = () => {
+          car.remove();
+          activeAnimations.delete(slotNum);
+          if (onComplete) onComplete();
+        };
+      };
+    }
+
+    function animateCarDriveOut(slotNum, onComplete) {
+      const geo = getSlotGeometry(slotNum);
+      if (!geo) { if (onComplete) onComplete(); return; }
+
+      activeAnimations.add(slotNum);
+      const drivingLayer = document.getElementById("drivingLayer");
+      const car = document.createElement("div");
+      car.className = "moving-car";
+      car.innerHTML = `${getTopDownCarSVG(slotNum, false)}`;
+
+      const parkAngle = geo.isTopRow ? 0 : 180;
+      const exitLaneY = geo.roadCenterY - 14;
+      const endX = -120;
+
+      car.style.left = `${geo.targetX}px`;
+      car.style.top = `${geo.targetY}px`;
+      car.style.transform = `rotate(${parkAngle}deg)`;
+      drivingLayer.appendChild(car);
+
+      const exitAngle = geo.isTopRow ? -90 : 270;
+      const anim1 = car.animate([
+        { left: `${geo.targetX}px`, top: `${geo.targetY}px`, transform: `rotate(${parkAngle}deg)` },
+        { left: `${geo.targetX}px`, top: `${exitLaneY}px`, transform: `rotate(${exitAngle}deg)` }
+      ], { duration: 550, easing: "ease-in-out", fill: "forwards" });
+
+      anim1.onfinish = () => {
+        const driveDuration = Math.max(650, Math.min(1300, (geo.targetX - endX) * 1.4));
+        const anim2 = car.animate([
+          { left: `${geo.targetX}px`, top: `${exitLaneY}px`, transform: `rotate(${exitAngle}deg)` },
+          { left: `${endX}px`, top: `${exitLaneY}px`, transform: `rotate(${exitAngle}deg)` }
+        ], { duration: driveDuration, easing: "cubic-bezier(0.4, 0, 0.8, 0.2)", fill: "forwards" });
+
+        anim2.onfinish = () => {
+          car.remove();
+          activeAnimations.delete(slotNum);
+          if (onComplete) onComplete();
+        };
+      };
+    }
+
+    async function loadParkingMap(skipAnimation = false) {
+      const res = await fetch(`/api/slots?floor=${currentFloor}&zone=${currentZone}`);
+      const payload = await res.json();
+      const slots = payload.slots;
+      const summary = payload.summary;
+
+      // Clear highlight if customer exited the parking lot
+      if (targetCar && targetCar.floor === currentFloor && targetCar.zone === currentZone) {
+        if (slots[targetCar.slot].status === "available") {
+          targetCar = null;
+          stopGraceCountdown();
+          const resultBox = document.getElementById("searchResult");
+          resultBox.className = "result-box success";
+          resultBox.innerHTML = `<span>👋 Thank you for visiting! Your vehicle has exited the parking lot.</span>`;
+        }
+      }
+
+      const arrivals = [];
+      const departures = [];
+
+      if (previousSlots && !skipAnimation) {
+        for (let i = 15; i <= 36; i++) {
+          const prev = previousSlots[i];
+          const curr = slots[i];
+          if (!activeAnimations.has(i)) {
+            if (prev.status === "available" && curr.status === "occupied") {
+              arrivals.push(i);
+            } else if (prev.status === "occupied" && curr.status === "available") {
+              departures.push(i);
+            }
+          }
+        }
+      }
+
+      const topRow = document.getElementById("topRow");
+      const bottomRow = document.getElementById("bottomRow");
+      topRow.innerHTML = "";
+      bottomRow.innerHTML = "";
+
+      for (let i = 15; i <= 25; i++) {
+        topRow.appendChild(createSlotElement(slots[i], true));
+      }
+      for (let i = 36; i >= 26; i--) {
+        bottomRow.appendChild(createSlotElement(slots[i], false));
+      }
+
+      previousSlots = slots;
+      drawWalkingPath();
+
+      departures.forEach(slotNum => animateCarDriveOut(slotNum));
+      arrivals.forEach(slotNum => {
+        animateCarDriveIn(slotNum, () => {
+          const slotEl = document.getElementById(`slot-${slotNum}`);
+          const staticCar = slotEl ? slotEl.querySelector(".car-wrapper") : null;
+          if (staticCar) staticCar.style.opacity = "1";
+        });
+      });
+    }
+
+    function createSlotElement(info, isTopRow) {
+      const div = document.createElement("div");
+      div.id = `slot-${info.slot}`;
+      const isTarget = targetCar &&
+        targetCar.floor === currentFloor &&
+        targetCar.zone === currentZone &&
+        targetCar.slot === info.slot;
+
+      div.className = `slot ${info.status}`;
+      if (isTarget) div.classList.add("target-car");
+
+      const accessibleBadge = info.accessible
+        ? `<span class="accessible-icon" title="Accessible Parking">♿</span>`
+        : ``;
+
+      const slotHeader = `<div class="slot-header">${accessibleBadge}<span class="slot-num">${info.slot}</span></div>`;
+      const displayPlate = isTarget ? info.plate : "OCCUPIED";
+      const hideWhileDriving = activeAnimations.has(info.slot) ? 'style="opacity:0;"' : '';
+
+      const carContent = info.status === "occupied"
+        ? `<div class="car-wrapper" ${hideWhileDriving}>
+             ${getTopDownCarSVG(info.slot, isTarget)}
+             <div class="plate-tag">${displayPlate}</div>
+           </div>`
+        : `<div class="status-text">OPEN</div>`;
+
+      div.innerHTML = isTopRow ? `${carContent}${slotHeader}` : `${slotHeader}${carContent}`;
+      return div;
+    }
+
+    function stopGraceCountdown() {
+      if (graceInterval) {
+        clearInterval(graceInterval);
+        graceInterval = null;
+      }
+    }
+
+    function formatMMSS(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, "0");
+      const s = (sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startGraceCountdown(seconds) {
+      stopGraceCountdown();
+      remainingGraceSeconds = seconds;
+
+      graceInterval = setInterval(() => {
+        remainingGraceSeconds--;
+        const timerEl = document.getElementById("graceCountdownText");
+        if (timerEl) {
+          timerEl.textContent = formatMMSS(Math.max(0, remainingGraceSeconds));
+        }
+        if (remainingGraceSeconds <= 0) {
+          stopGraceCountdown();
+          findMyCar(); // Re-check billing once 15-min grace period expires
+        }
+      }, 1000);
+    }
+
+    function renderCustomerBanner(data) {
+      const resultBox = document.getElementById("searchResult");
+      const locText = `<b>${data.plate}</b> at <b>Basement ${data.floor} • Zone ${data.zone} • Slot ${data.slot}</b> (${data.row})`;
+
+      if (data.payment_status === "PAID") {
+        resultBox.className = "result-box paid-box";
+        resultBox.innerHTML = `
+          <span>✅ PAID — ${locText}. Boom gate will open automatically at exit!</span>
+          <div class="billing-actions">
+            <span class="grace-timer-pill">⏳ Exit Grace Left: <span id="graceCountdownText">${formatMMSS(data.exit_seconds_left)}</span></span>
+          </div>
+        `;
+        startGraceCountdown(data.exit_seconds_left);
+      } else if (data.payment_status === "FREE_GRACE") {
+        stopGraceCountdown();
+        resultBox.className = "result-box success";
+        resultBox.innerHTML = `
+          <span>✅ ${locText}</span>
+          <div class="billing-actions">
+            <span class="fee-pill">⏱ ${data.duration} • FREE (Within 15m Grace)</span>
+          </div>
+        `;
+      } else if (data.payment_status === "OVERSTAY") {
+        stopGraceCountdown();
+        resultBox.className = "result-box overstay-box";
+        resultBox.innerHTML = `
+          <span>⚠️ 15-Min Exit Grace Expired for ${locText}. Please pay extra hour difference:</span>
+          <div class="billing-actions">
+            <span class="fee-pill" style="border-color:#f59e0b;">⏱ ${data.duration} • Extra Due: RM ${data.amount_due.toFixed(2)}</span>
+            <button class="pay-now-btn" onclick="openPaymentModal()">Pay Difference (RM ${data.amount_due.toFixed(2)})</button>
+          </div>
+        `;
+      } else {
+        // UNPAID
+        stopGraceCountdown();
+        resultBox.className = "result-box success";
+        resultBox.innerHTML = `
+          <span>✅ ${locText}</span>
+          <div class="billing-actions">
+            <span class="fee-pill">⏱ ${data.duration} • Fee: RM ${data.amount_due.toFixed(2)}</span>
+            <button class="pay-now-btn" onclick="openPaymentModal()">💳 Pay Parking Fee (RM ${data.amount_due.toFixed(2)})</button>
+          </div>
+        `;
+      }
+    }
+
+    async function findMyCar() {
+      const plate = document.getElementById("searchPlate").value;
+      const resultBox = document.getElementById("searchResult");
+
+      const res = await fetch(`/api/find-car?plate=${encodeURIComponent(plate)}`);
+      const data = await res.json();
+
+      if (data.found) {
+        targetCar = data;
+        renderCustomerBanner(data);
+        selectZone(data.floor, data.zone);
+      } else {
+        targetCar = null;
+        stopGraceCountdown();
+        resultBox.className = "result-box error";
+        resultBox.innerHTML = `<span>❌ ${data.message}</span>`;
+        loadParkingMap(true);
+      }
+    }
+
+    // Payment Modal Controls
+    function openPaymentModal() {
+      if (!targetCar) return;
+      document.getElementById("confirmPlateCheck").checked = false;
+      document.getElementById("confirmPayBtn").disabled = true;
+      document.getElementById("confirmPayBtn").textContent = `Pay RM ${targetCar.amount_due.toFixed(2)} Now`;
+
+      document.getElementById("modalVerifyDetails").innerHTML = `
+        <div class="verify-row"><span style="color:#94a3b8;">License Plate:</span><b>${targetCar.plate}</b></div>
+        <div class="verify-row"><span style="color:#94a3b8;">Parked Location:</span><b>Basement ${targetCar.floor} • Zone ${targetCar.zone} • Slot #${targetCar.slot}</b></div>
+        <div class="verify-row"><span style="color:#94a3b8;">Entry Time / Duration:</span><b>${targetCar.timestamp} (${targetCar.duration})</b></div>
+        <div class="verify-row"><span style="color:#94a3b8;">Amount Payable:</span><b style="color:#4ade80; font-size:1.05rem;">RM ${targetCar.amount_due.toFixed(2)}</b></div>
+      `;
+
+      document.getElementById("paymentModal").classList.add("open");
+    }
+
+    function closePaymentModal() {
+      document.getElementById("paymentModal").classList.remove("open");
+    }
+
+    function selectPayMethod(el, method) {
+      selectedPayMethod = method;
+      document.querySelectorAll(".method-btn").forEach(b => b.classList.remove("selected"));
+      el.classList.add("selected");
+    }
+
+    function togglePaySubmit() {
+      const checked = document.getElementById("confirmPlateCheck").checked;
+      document.getElementById("confirmPayBtn").disabled = !checked;
+    }
+
+    async function processPayment() {
+      if (!targetCar) return;
+      const btn = document.getElementById("confirmPayBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Processing Payment...";
+
+      const res = await fetch("/api/pay-parking", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          floor: targetCar.floor,
+          zone: targetCar.zone,
+          slot: targetCar.slot,
+          method: selectedPayMethod
+        })
+      });
+
+      const data = await res.json();
+      closePaymentModal();
+
+      if (res.ok && data.success) {
+        // Refresh car status so the live 15:00 exit grace countdown starts immediately
+        findMyCar();
+      } else {
+        alert(data.error || "Payment failed.");
+      }
+    }
+
+    window.addEventListener("resize", drawWalkingPath);
+    loadParkingMap(true);
+    setInterval(() => loadParkingMap(false), 3000);
+  </script>
+</body>
+</html>

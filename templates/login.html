@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manager Login — Mall Smart Parking</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #0d1017;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: #1a202c;
+      border: 1px solid #2d3748;
+      border-radius: 14px;
+      padding: 32px 28px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+    .lock-badge {
+      display: inline-block;
+      background: rgba(251, 191, 36, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 8px 0; font-size: 1.5rem; color: #f8fafc; }
+    p { margin: 0 0 22px 0; color: #94a3b8; font-size: 0.9rem; }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #3b465c;
+      background: #0f131a;
+      color: white;
+      font-size: 1rem;
+      margin-bottom: 14px;
+    }
+    input:focus {
+      outline: none;
+      border-color: #fbbf24;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      background: #d97706;
+      color: white;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover { background: #b45309; }
+
+    .error-msg {
+      background: rgba(239, 68, 68, 0.15);
+      border-left: 4px solid #ef4444;
+      color: #fca5a5;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .back-link {
+      display: inline-block;
+      margin-top: 18px;
+      color: #93c5fd;
+      text-decoration: none;
+      font-size: 0.85rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="lock-badge">🔒 Restricted Access</div>
+    <h1>Mall Manager Login</h1>
+    <p>Enter the administrator password to access camera controls and live parking analytics.</p>
+
+    {% if error %}
+      <div class="error-msg">⚠️ {{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/login">
+      <input type="password" name="password" placeholder="Enter Manager Password" required autofocus />
+      <button type="submit">Sign In to Control Center</button>
+    </form>
+
+    <a href="/" class="back-link">← Back to Customer Car Finder</a>
+  </div>
+</body>
+</html>

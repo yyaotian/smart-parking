@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mall Manager Control Center — Smart Parking</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      margin: 0;
+      background-color: #0d1017;
+      color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .top-bar {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #1e293b;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    h1 { margin: 0 0 8px 0; font-size: 1.65rem; color: #fbbf24; }
+    p.subtitle { margin: 0; color: #94a3b8; font-size: 0.95rem; }
+
+    .nav-actions {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nav-link {
+      background: #1e293b;
+      color: #93c5fd;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .nav-link:hover { background: #334155; }
+
+    /* Global Mall Statistics Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      width: 100%;
+      max-width: 1200px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-card {
+      background: #1a202c;
+      border: 1px solid #2d3748;
+      border-radius: 10px;
+      padding: 14px 18px;
+    }
+    .stat-label { font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-value { font-size: 1.55rem; font-weight: 800; margin-top: 4px; }
+
+    /* Camera Simulator / Image Upload Card */
+    .manager-card {
+      background: #1a202c;
+      border: 1px solid #2d3748;
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 1200px;
+      margin-bottom: 22px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+    }
+    .manager-card h2 {
+      margin-top: 0;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #d97706;
+      color: white;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .sim-layout {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .sim-controls {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 280px;
+    }
+    .form-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    input[type="file"], select, button {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #3b465c;
+      font-size: 0.92rem;
+    }
+    input[type="file"], select {
+      background: #0f131a;
+      color: white;
+      flex: 1;
+      min-width: 180px;
+    }
+    button {
+      color: white;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button.sim-btn { background: #d97706; }
+    button.sim-btn:hover { background: #b45309; }
+    button.sim-btn:disabled { background: #78350f; cursor: wait; opacity: 0.8; }
+    button.clear-btn { background: #dc2626; }
+    button.clear-btn:hover { background: #b91c1c; }
+    button.offline-btn { background: #475569; border: 1px solid #64748b; }
+    button.offline-btn:hover { background: #334155; }
+
+    .preview-box {
+      width: 170px;
+      height: 105px;
+      background: #0f131a;
+      border: 1.5px dashed #3b465c;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #64748b;
+      font-size: 0.8rem;
+      text-align: center;
+      padding: 6px;
+    }
+    .preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .result-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #0f131a;
+      border-left: 4px solid #d97706;
+      font-size: 0.92rem;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+    .result-box.success { border-left-color: #22c55e; color: #86efac; }
+    .result-box.error { border-left-color: #ef4444; color: #fca5a5; }
+
+    /* Floor & Zone Switcher */
+    .zone-bar {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .zone-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .zone-btn {
+      background: #1a202c;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .zone-btn:hover { background: #2d3748; }
+    .zone-btn.active {
+      background: #d97706;
+      color: #ffffff;
+      border-color: #fbbf24;
+    }
+
+    /* 2D Parking Map Container */
+    .map-wrapper {
+      width: 100%;
+      max-width: 1200px;
+      overflow-x: auto;
+      background: #1a202c;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #2d3748;
+    }
+    .legend {
+      display: flex;
+      gap: 18px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      flex-wrap: wrap;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+
+    .parking-lot {
+      display: flex;
+      background: #474a51;
+      border: 4px solid #eab308;
+      border-radius: 6px;
+      min-width: 1080px;
+      position: relative;
+      overflow: hidden;
+    }
+    .slots-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .slot-row {
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+    }
+
+    .slot {
+      height: 195px;
+      border-right: 3px solid #eab308;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 3px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.25s ease;
+    }
+    .slot:hover { background: rgba(255, 255, 255, 0.06); }
+    .slot:last-child { border-right: none; }
+    .top-row .slot { border-bottom: 3px solid #eab308; }
+    .bottom-row .slot { border-top: 3px solid #eab308; }
+
+    /* Paid Car Slot Highlight on Manager Map */
+    .slot.paid-slot {
+      background: rgba(14, 165, 233, 0.16);
+      box-shadow: inset 0 0 0 2px #38bdf8;
+    }
+
+    /* Offline Camera Slot Visual Warning */
+    .slot.cam-offline {
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(220, 38, 38, 0.16),
+        rgba(220, 38, 38, 0.16) 10px,
+        rgba(15, 23, 42, 0.35) 10px,
+        rgba(15, 23, 42, 0.35) 20px
+      );
+      box-shadow: inset 0 0 0 2px #ef4444;
+    }
+    .offline-pill {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #dc2626;
+      color: #ffffff;
+      border: 1.5px solid #fecaca;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 3px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.4px;
+      z-index: 10;
+      white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.8);
+    }
+
+    .slot-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      z-index: 2;
+    }
+    .slot-num {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #f8fafc;
+      letter-spacing: 0.5px;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    }
+    .accessible-icon {
+      background: #eab308;
+      color: #1e293b;
+      font-weight: bold;
+      font-size: 0.9rem;
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .car-wrapper {
+      position: relative;
+      width: 80px;
+      height: 144px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.65));
+      transition: transform 0.25s ease, opacity 0.2s ease;
+    }
+    .slot:hover .car-wrapper { transform: scale(1.03); }
+    .car-svg { width: 100%; height: 100%; }
+    .bottom-row .car-svg { transform: rotate(180deg); }
+
+    .driving-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .moving-car {
+      position: absolute;
+      width: 80px;
+      height: 144px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.75));
+      transform-origin: center center;
+      will-change: transform, left, top;
+    }
+
+    .plate-tag {
+      position: absolute;
+      background: rgba(15, 23, 42, 0.94);
+      color: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 3px 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.7);
+      white-space: nowrap;
+      z-index: 3;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .plate-tag.is-paid {
+      background: #0284c7;
+      border-color: #bae6fd;
+    }
+    .plate-tag.is-overstay {
+      background: #b45309;
+      border-color: #fde68a;
+    }
+    .fee-subtag {
+      display: block;
+      font-size: 0.61rem;
+      color: #4ade80;
+      font-weight: 700;
+    }
+    .plate-tag.is-paid .fee-subtag { color: #e0f2fe; }
+    .plate-tag.is-overstay .fee-subtag { color: #fef08a; }
+
+    .slot.occupied { background: rgba(239, 68, 68, 0.12); }
+    .slot.available .status-text {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #86efac;
+      opacity: 0.75;
+      letter-spacing: 0.8px;
+      margin: auto;
+    }
+
+    .road-lane {
+      height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      position: relative;
+    }
+    .road-line {
+      width: 100%;
+      border-top: 4px dashed #f8fafc;
+      opacity: 0.85;
+    }
+    .crosswalk {
+      width: 78px;
+      border-left: 3px solid #eab308;
+      background: repeating-linear-gradient(
+        to bottom,
+        #f8fafc 0px,
+        #f8fafc 12px,
+        #474a51 12px,
+        #474a51 24px
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .entrance-label {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      background: #0f172a;
+      color: #eab308;
+      padding: 8px 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 4px;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div>
+      <h1>Mall Manager Control Center</h1>
+      <p class="subtitle">Multi-Floor Live Camera Feed, Payment Status & Hardware Health</p>
+    </div>
+    <div class="nav-actions">
+      <a href="/" target="_blank" class="nav-link">Open Customer App ↗</a>
+      <a href="/logout" class="nav-link" style="color: #fca5a5; border-color: #7f1d1d;">Logout</a>
+    </div>
+  </div>
+
+  <!-- GLOBAL MALL METRICS -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Mall Bays</div>
+      <div class="stat-value" id="statTotal">88</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Available Bays</div>
+      <div class="stat-value" style="color:#4ade80;" id="statAvailable">--</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Occupied Bays</div>
+      <div class="stat-value" style="color:#f87171;" id="statOccupied">--</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">OKU Bays Free</div>
+      <div class="stat-value" style="color:#facc15;" id="statOku">--</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Cameras Health</div>
+      <div class="stat-value" style="color:#38bdf8;" id="statCameras">--</div>
+    </div>
+  </div>
+
+  <!-- CAMERA IMAGE UPLOAD SIMULATOR & HARDWARE OFFLINE TEST -->
+  <div class="manager-card">
+    <h2>Overhead Camera Image Simulator <span class="badge">Real OCR Pipeline</span></h2>
+    <p style="font-size: 0.85rem; color: #94a3b8; margin: 4px 0 0 0;">
+      Click any slot on the map below, upload a photo of a license plate (JPG/PNG), and Python OCR will read the plate and park the car automatically.
+    </p>
+    <div class="sim-layout">
+      <div class="sim-controls">
+        <div class="form-row">
+          <select id="simSlot"></select>
+          <input type="file" id="plateImageInput" accept="image/*" onchange="previewPlateImage(event)" />
+        </div>
+        <div class="form-row">
+          <button class="sim-btn" id="uploadScanBtn" onclick="uploadAndScanPlate()">📷 Scan Image & Park Car</button>
+          <button class="clear-btn" onclick="simulateCarLeft()">Simulate Car Left</button>
+          <button class="offline-btn" onclick="toggleCameraOffline()">Simulate Camera Offline/Online</button>
+        </div>
+      </div>
+
+      <div class="preview-box" id="imagePreviewBox">
+        <span>No plate photo selected</span>
+      </div>
+    </div>
+    <div id="simResult" class="result-box">88 Overhead ALPR Cameras Connected • Ready for image upload</div>
+  </div>
+
+  <!-- FLOOR & ZONE SWITCHER -->
+  <div class="zone-bar">
+    <div class="zone-tabs" id="zoneTabs">
+      <button class="zone-btn active" onclick="selectZone('B1', 'A')">Basement B1 — Zone A</button>
+      <button class="zone-btn" onclick="selectZone('B1', 'B')">Basement B1 — Zone B</button>
+      <button class="zone-btn" onclick="selectZone('B2', 'A')">Basement B2 — Zone A</button>
+      <button class="zone-btn" onclick="selectZone('B2', 'B')">Basement B2 — Zone B</button>
+    </div>
+    <div style="font-size: 0.85rem; color: #94a3b8;">
+      Viewing: <b style="color:#fbbf24;" id="activeZoneLabel">Basement B1 • Zone A</b>
+    </div>
+  </div>
+
+  <!-- 2D PARKING GRID MAP -->
+  <div class="map-wrapper">
+    <div class="legend">
+      <div class="legend-item"><span class="dot" style="background:#474a51; border:1px solid #86efac;"></span> Empty Slot</div>
+      <div class="legend-item"><span class="dot" style="background:#0f172a; border:1px solid #cbd5e1;"></span> Occupied (Unpaid)</div>
+      <div class="legend-item"><span class="dot" style="background:#0284c7; border:1px solid #bae6fd;"></span> Paid (Cleared to Exit)</div>
+      <div class="legend-item"><span class="dot" style="background:#eab308;"></span> Accessible / OKU Slot</div>
+      <div class="legend-item"><span class="dot" style="background:#dc2626;"></span> Camera Offline</div>
+    </div>
+
+    <div class="parking-lot" id="parkingLot">
+      <div class="slots-area" id="slotsArea">
+        <div class="driving-layer" id="drivingLayer"></div>
+        <div class="slot-row top-row" id="topRow"></div>
+        <div class="road-lane" id="roadLane"><div class="road-line"></div></div>
+        <div class="slot-row bottom-row" id="bottomRow"></div>
+      </div>
+
+      <div class="crosswalk">
+        <span class="entrance-label">MALL ENTRANCE</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentFloor = "B1";
+    let currentZone = "A";
+    let previousSlots = null;
+    const activeAnimations = new Set();
+
+    const CAR_COLORS = [
+      { body: "#e2e8f0", roof: "#cbd5e1", accent: "#94a3b8" },
+      { body: "#3b82f6", roof: "#2563eb", accent: "#1d4ed8" },
+      { body: "#ef4444", roof: "#dc2626", accent: "#b91c1c" },
+      { body: "#1e293b", roof: "#0f172a", accent: "#334155" },
+      { body: "#f8fafc", roof: "#e2e8f0", accent: "#cbd5e1" },
+      { body: "#64748b", roof: "#475569", accent: "#334155" }
+    ];
+
+    function previewPlateImage(event) {
+      const box = document.getElementById("imagePreviewBox");
+      const file = event.target.files[0];
+      if (!file) {
+        box.innerHTML = "<span>No plate photo selected</span>";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        box.innerHTML = `<img src="${e.target.result}" alt="Plate preview" />`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function selectZone(floor, zone) {
+      currentFloor = floor;
+      currentZone = zone;
+      previousSlots = null;
+      document.getElementById("activeZoneLabel").textContent = `Basement ${floor} • Zone ${zone}`;
+
+      document.querySelectorAll(".zone-btn").forEach(btn => {
+        const label = `Basement ${floor} — Zone ${zone}`;
+        btn.classList.toggle("active", btn.textContent === label);
+      });
+
+      loadParkingMap(true);
+    }
+
+    function getTopDownCarSVG(slotNum) {
+      const paint = CAR_COLORS[slotNum % CAR_COLORS.length];
+      return `
+        <svg class="car-svg" viewBox="0 0 90 160" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 10 52 L 3 56 L 4 64 L 11 62 Z" fill="${paint.body}" stroke="#0f172a" stroke-width="1.5"/>
+          <path d="M 80 52 L 87 56 L 86 64 L 79 62 Z" fill="${paint.body}" stroke="#0f172a" stroke-width="1.5"/>
+          <rect x="11" y="6" width="68" height="148" rx="20" fill="${paint.body}" stroke="#0f172a" stroke-width="2.5"/>
+          <path d="M 24 18 L 28 44 M 66 18 L 62 44" stroke="${paint.accent}" stroke-width="2" stroke-linecap="round"/>
+          <path d="M 19 46 Q 45 36 71 46 L 65 66 Q 45 61 25 66 Z" fill="#0f172a"/>
+          <path d="M 25 48 Q 40 43 52 46 L 47 56 Q 36 54 27 56 Z" fill="rgba(255,255,255,0.14)"/>
+          <path d="M 16 68 L 22 70 L 22 114 L 16 117 Z" fill="#0f172a"/>
+          <path d="M 74 68 L 68 70 L 68 114 L 74 117 Z" fill="#0f172a"/>
+          <rect x="23" y="66" width="44" height="48" rx="9" fill="${paint.roof}" stroke="${paint.accent}" stroke-width="1.5"/>
+          <path d="M 24 115 Q 45 119 66 115 L 70 135 Q 45 142 20 135 Z" fill="#0f172a"/>
+          <path d="M 17 12 Q 26 8 34 13 L 30 19 Q 22 16 16 18 Z" fill="#fef08a"/>
+          <path d="M 73 12 Q 64 8 56 13 L 60 19 Q 68 16 74 18 Z" fill="#fef08a"/>
+          <path d="M 17 146 Q 26 150 35 147 L 33 142 Q 24 144 18 141 Z" fill="#ef4444"/>
+          <path d="M 73 146 Q 64 150 55 147 L 57 142 Q 66 144 72 141 Z" fill="#ef4444"/>
+        </svg>
+      `;
+    }
+
+    const simSlotSelect = document.getElementById("simSlot");
+    for (let i = 15; i <= 36; i++) {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = `Camera / Slot #${i}`;
+      simSlotSelect.appendChild(opt);
+    }
+
+    function getSlotGeometry(slotNum) {
+      const slotsArea = document.getElementById("slotsArea");
+      const slotEl = document.getElementById(`slot-${slotNum}`);
+      const roadEl = document.getElementById("roadLane");
+      if (!slotsArea || !slotEl || !roadEl) return null;
+
+      const areaRect = slotsArea.getBoundingClientRect();
+      const slotRect = slotEl.getBoundingClientRect();
+      const roadRect = roadEl.getBoundingClientRect();
+
+      const isTopRow = slotNum <= 25;
+      const targetX = (slotRect.left - areaRect.left) + (slotRect.width / 2) - 40;
+      const targetY = isTopRow
+        ? (slotRect.top - areaRect.top) + 10
+        : (slotRect.bottom - areaRect.top) - 154;
+
+      const roadCenterY = (roadRect.top - areaRect.top) + (roadRect.height / 2) - 72;
+      return { targetX, targetY, roadCenterY, isTopRow };
+    }
+
+    function animateCarDriveIn(slotNum, plate, onComplete) {
+      const geo = getSlotGeometry(slotNum);
+      if (!geo) { if (onComplete) onComplete(); return; }
+
+      activeAnimations.add(slotNum);
+      const slotEl = document.getElementById(`slot-${slotNum}`);
+      const staticCar = slotEl ? slotEl.querySelector(".car-wrapper") : null;
+      if (staticCar) staticCar.style.opacity = "0";
+
+      const drivingLayer = document.getElementById("drivingLayer");
+      const car = document.createElement("div");
+      car.className = "moving-car";
+      car.innerHTML = `${getTopDownCarSVG(slotNum)}<div class="plate-tag">${plate}</div>`;
+
+      const startX = -110;
+      const laneY = geo.roadCenterY + 14;
+      const parkAngle = geo.isTopRow ? 0 : 180;
+
+      car.style.left = `${startX}px`;
+      car.style.top = `${laneY}px`;
+      car.style.transform = `rotate(90deg)`;
+      drivingLayer.appendChild(car);
+
+      const driveDuration = Math.max(650, Math.min(1300, (geo.targetX - startX) * 1.4));
+
+      const anim1 = car.animate([
+        { left: `${startX}px`, top: `${laneY}px`, transform: "rotate(90deg)" },
+        { left: `${geo.targetX}px`, top: `${laneY}px`, transform: "rotate(90deg)" }
+      ], { duration: driveDuration, easing: "cubic-bezier(0.25, 0.8, 0.4, 1)", fill: "forwards" });
+
+      anim1.onfinish = () => {
+        const anim2 = car.animate([
+          { left: `${geo.targetX}px`, top: `${laneY}px`, transform: "rotate(90deg)" },
+          { left: `${geo.targetX}px`, top: `${geo.targetY}px`, transform: `rotate(${parkAngle}deg)` }
+        ], { duration: 550, easing: "ease-in-out", fill: "forwards" });
+
+        anim2.onfinish = () => {
+          car.remove();
+          activeAnimations.delete(slotNum);
+          if (onComplete) onComplete();
+        };
+      };
+    }
+
+    function animateCarDriveOut(slotNum, plate, onComplete) {
+      const geo = getSlotGeometry(slotNum);
+      if (!geo) { if (onComplete) onComplete(); return; }
+
+      activeAnimations.add(slotNum);
+      const drivingLayer = document.getElementById("drivingLayer");
+      const car = document.createElement("div");
+      car.className = "moving-car";
+      car.innerHTML = `${getTopDownCarSVG(slotNum)}<div class="plate-tag">${plate}</div>`;
+
+      const parkAngle = geo.isTopRow ? 0 : 180;
+      const exitLaneY = geo.roadCenterY - 14;
+      const endX = -120;
+
+      car.style.left = `${geo.targetX}px`;
+      car.style.top = `${geo.targetY}px`;
+      car.style.transform = `rotate(${parkAngle}deg)`;
+      drivingLayer.appendChild(car);
+
+      const exitAngle = geo.isTopRow ? -90 : 270;
+      const anim1 = car.animate([
+        { left: `${geo.targetX}px`, top: `${geo.targetY}px`, transform: `rotate(${parkAngle}deg)` },
+        { left: `${geo.targetX}px`, top: `${exitLaneY}px`, transform: `rotate(${exitAngle}deg)` }
+      ], { duration: 550, easing: "ease-in-out", fill: "forwards" });
+
+      anim1.onfinish = () => {
+        const driveDuration = Math.max(650, Math.min(1300, (geo.targetX - endX) * 1.4));
+        const anim2 = car.animate([
+          { left: `${geo.targetX}px`, top: `${exitLaneY}px`, transform: `rotate(${exitAngle}deg)` },
+          { left: `${endX}px`, top: `${exitLaneY}px`, transform: `rotate(${exitAngle}deg)` }
+        ], { duration: driveDuration, easing: "cubic-bezier(0.4, 0, 0.8, 0.2)", fill: "forwards" });
+
+        anim2.onfinish = () => {
+          car.remove();
+          activeAnimations.delete(slotNum);
+          if (onComplete) onComplete();
+        };
+      };
+    }
+
+    async function loadParkingMap(skipAnimation = false) {
+      const res = await fetch(`/api/slots?floor=${currentFloor}&zone=${currentZone}`);
+      const payload = await res.json();
+      const slots = payload.slots;
+      const summary = payload.summary;
+
+      document.getElementById("statTotal").textContent = summary.total_bays;
+      document.getElementById("statAvailable").textContent = summary.available_bays;
+      document.getElementById("statOccupied").textContent = summary.occupied_bays;
+      document.getElementById("statOku").textContent = `${summary.oku_free} / ${summary.oku_total}`;
+      document.getElementById("statCameras").textContent =
+        summary.cameras_offline > 0
+          ? `${summary.cameras_online} ON / ${summary.cameras_offline} OFF`
+          : `${summary.cameras_online} / ${summary.total_bays} ON`;
+
+      const arrivals = [];
+      const departures = [];
+
+      if (previousSlots && !skipAnimation) {
+        for (let i = 15; i <= 36; i++) {
+          const prev = previousSlots[i];
+          const curr = slots[i];
+          if (!activeAnimations.has(i)) {
+            if (prev.status === "available" && curr.status === "occupied") {
+              arrivals.push({ slot: i, plate: curr.plate });
+            } else if (prev.status === "occupied" && curr.status === "available") {
+              departures.push({ slot: i, plate: prev.plate });
+            } else if (prev.status === "occupied" && curr.status === "occupied" && prev.plate !== curr.plate) {
+              departures.push({ slot: i, plate: prev.plate });
+              arrivals.push({ slot: i, plate: curr.plate });
+            }
+          }
+        }
+      }
+
+      const topRow = document.getElementById("topRow");
+      const bottomRow = document.getElementById("bottomRow");
+      topRow.innerHTML = "";
+      bottomRow.innerHTML = "";
+
+      for (let i = 15; i <= 25; i++) {
+        topRow.appendChild(createSlotElement(slots[i], true));
+      }
+      for (let i = 36; i >= 26; i--) {
+        bottomRow.appendChild(createSlotElement(slots[i], false));
+      }
+
+      previousSlots = slots;
+
+      departures.forEach(item => animateCarDriveOut(item.slot, item.plate));
+      arrivals.forEach(item => {
+        animateCarDriveIn(item.slot, item.plate, () => {
+          const slotEl = document.getElementById(`slot-${item.slot}`);
+          const staticCar = slotEl ? slotEl.querySelector(".car-wrapper") : null;
+          if (staticCar) staticCar.style.opacity = "1";
+        });
+      });
+    }
+
+    function createSlotElement(info, isTopRow) {
+      const div = document.createElement("div");
+      div.id = `slot-${info.slot}`;
+      div.className = `slot ${info.status}`;
+
+      if (!info.camera_online) {
+        div.classList.add("cam-offline");
+      } else if (info.status === "occupied" && info.payment_status === "PAID") {
+        div.classList.add("paid-slot");
+      }
+
+      const accessibleBadge = info.accessible
+        ? `<span class="accessible-icon" title="Accessible Parking">♿</span>`
+        : ``;
+
+      const offlineBadge = !info.camera_online
+        ? `<div class="offline-pill">⚠ CAM OFFLINE</div>`
+        : ``;
+
+      const slotHeader = `<div class="slot-header">${accessibleBadge}<span class="slot-num">${info.slot}</span></div>`;
+      const hideWhileDriving = activeAnimations.has(info.slot) ? 'style="opacity:0;"' : '';
+
+      let tagClass = "plate-tag";
+      let subLabel = info.fee;
+      if (info.payment_status === "PAID") {
+        tagClass += " is-paid";
+        const minsLeft = Math.ceil((info.exit_seconds_left || 0) / 60);
+        subLabel = minsLeft > 0 ? `✓ PAID (${minsLeft}m left)` : `✓ PAID`;
+      } else if (info.payment_status === "OVERSTAY") {
+        tagClass += " is-overstay";
+      }
+
+      const carContent = info.status === "occupied"
+        ? `<div class="car-wrapper" ${hideWhileDriving}>
+             ${getTopDownCarSVG(info.slot)}
+             <div class="${tagClass}">${info.plate}<span class="fee-subtag">${subLabel}</span></div>
+           </div>`
+        : `<div class="status-text">OPEN</div>`;
+
+      div.innerHTML = isTopRow
+        ? `${offlineBadge}${carContent}${slotHeader}`
+        : `${offlineBadge}${slotHeader}${carContent}`;
+
+      div.onclick = () => {
+        simSlotSelect.value = info.slot;
+      };
+
+      return div;
+    }
+
+    async function uploadAndScanPlate() {
+      const slot = document.getElementById("simSlot").value;
+      const fileInput = document.getElementById("plateImageInput");
+      const simResult = document.getElementById("simResult");
+      const btn = document.getElementById("uploadScanBtn");
+
+      if (!fileInput.files || fileInput.files.length === 0) {
+        simResult.className = "result-box error";
+        simResult.textContent = "⚠️ Please choose a license plate photo first.";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("floor", currentFloor);
+      formData.append("zone", currentZone);
+      formData.append("slot", slot);
+      formData.append("image", fileInput.files[0]);
+
+      btn.disabled = true;
+      btn.textContent = "⏳ Reading Plate via OCR...";
+      simResult.className = "result-box";
+      simResult.textContent = "🔍 Scanning uploaded image for license plate characters...";
+
+      try {
+        const res = await fetch("/api/camera-upload-image", {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          simResult.className = "result-box success";
+          simResult.textContent = `📷 ${data.message}`;
+          loadParkingMap();
+        } else {
+          simResult.className = "result-box error";
+          simResult.textContent = `⚠️ ${data.error}`;
+        }
+      } catch (err) {
+        simResult.className = "result-box error";
+        simResult.textContent = "⚠️ Failed to connect to OCR server.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "📷 Scan Image & Park Car";
+      }
+    }
+
+    async function simulateCarLeft() {
+      const slot = document.getElementById("simSlot").value;
+      const simResult = document.getElementById("simResult");
+
+      const res = await fetch("/api/camera-scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          floor: currentFloor,
+          zone: currentZone,
+          slot: slot,
+          action: "leave"
+        })
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        simResult.className = "result-box success";
+        simResult.textContent = `📷 ${data.message}`;
+        loadParkingMap();
+      } else {
+        simResult.className = "result-box error";
+        simResult.textContent = `⚠️ ${data.error}`;
+      }
+    }
+
+    async function toggleCameraOffline() {
+      const slot = document.getElementById("simSlot").value;
+      const simResult = document.getElementById("simResult");
+
+      const res = await fetch("/api/camera-status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          floor: currentFloor,
+          zone: currentZone,
+          slot: slot
+        })
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        simResult.className = data.camera_online ? "result-box success" : "result-box error";
+        simResult.textContent = data.camera_online ? `🟢 ${data.message}` : `🔴 ${data.message}`;
+        loadParkingMap(true);
+      }
+    }
+
+    loadParkingMap(true);
+    setInterval(() => loadParkingMap(false), 1500);
+  </script>
+</body>
+</html>
