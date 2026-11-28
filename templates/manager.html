@@ -166,6 +166,13 @@
       border-radius: 6px;
     }
 
+    .preview-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
     .result-box {
       margin-top: 14px;
       padding: 12px;
@@ -486,30 +493,32 @@
     </div>
   </div>
 
-  <!-- CAMERA IMAGE UPLOAD SIMULATOR & HARDWARE OFFLINE TEST -->
+  <!-- CAMERA IMAGE UPLOAD & LIVE WEBCAM SIMULATOR -->
   <div class="manager-card">
-    <h2>Overhead Camera Image Simulator <span class="badge">Real OCR Pipeline</span></h2>
+    <h2>Overhead Camera Simulator & Live Webcam <span class="badge">Real OCR Pipeline</span></h2>
     <p style="font-size: 0.85rem; color: #94a3b8; margin: 4px 0 0 0;">
-      Click any slot on the map below, upload a photo of a license plate (JPG/PNG), and Python OCR will read the plate and park the car automatically.
+      1. Select a Floor & Zone below, then click any slot on the map. 2. Start your webcam (or upload a photo) and scan the plate into that exact bay.
     </p>
     <div class="sim-layout">
       <div class="sim-controls">
         <div class="form-row">
           <select id="simSlot"></select>
+          <button type="button" style="background: #0284c7;" id="toggleCamBtn" onclick="toggleLiveWebcam()"> Turn On Live Webcam</button>
           <input type="file" id="plateImageInput" accept="image/*" onchange="previewPlateImage(event)" />
         </div>
         <div class="form-row">
-          <button class="sim-btn" id="uploadScanBtn" onclick="uploadAndScanPlate()">📷 Scan Image & Park Car</button>
+          <button class="sim-btn" id="captureCamBtn" style="display:none; background:#16a34a;" onclick="captureWebcamAndPark()">Snap Webcam & Park Here</button>
+          <button class="sim-btn" id="uploadScanBtn" onclick="uploadAndScanPlate()">Scan Uploaded File & Park</button>
           <button class="clear-btn" onclick="simulateCarLeft()">Simulate Car Left</button>
           <button class="offline-btn" onclick="toggleCameraOffline()">Simulate Camera Offline/Online</button>
         </div>
       </div>
 
       <div class="preview-box" id="imagePreviewBox">
-        <span>No plate photo selected</span>
+        <span>No camera or photo active</span>
       </div>
     </div>
-    <div id="simResult" class="result-box">88 Overhead ALPR Cameras Connected • Ready for image upload</div>
+    <div id="simResult" class="result-box">88 Overhead ALPR Cameras Connected • Choose any slot on the map below</div>
   </div>
 
   <!-- FLOOR & ZONE SWITCHER -->
@@ -576,6 +585,88 @@
         box.innerHTML = `<img src="${e.target.result}" alt="Plate preview" />`;
       };
       reader.readAsDataURL(file);
+    }
+
+    //computer web cam
+    let liveStream = null;
+
+    async function toggleLiveWebcam() {
+      const box = document.getElementById("imagePreviewBox");
+      const toggleBtn = document.getElementById("toggleCamBtn");
+      const snapBtn = document.getElementById("captureCamBtn");
+
+      if (liveStream) {
+        liveStream.getTracks().forEach(track => track.stop());
+        liveStream = null;
+        box.innerHTML = "<span>No camera or photo active</span>";
+        toggleBtn.textContent = "🎥 Turn On Live Webcam";
+        toggleBtn.style.background = "#0284c7";
+        snapBtn.style.display = "none";
+        return;
+      }
+
+      try {
+        liveStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        box.innerHTML = `<video id="liveWebcamVideo" autoplay playsinline></video>`;
+        document.getElementById("liveWebcamVideo").srcObject = liveStream;
+
+        toggleBtn.textContent = "⏹ Stop Webcam";
+        toggleBtn.style.background = "#475569";
+        snapBtn.style.display = "inline-block";
+      } catch (err) {
+        alert("Could not access webcam. Make sure camera permissions are allowed in your browser.");
+      }
+    }
+
+    async function captureWebcamAndPark() {
+      const video = document.getElementById("liveWebcamVideo");
+      const slot = document.getElementById("simSlot").value;
+      const simResult = document.getElementById("simResult");
+      const btn = document.getElementById("captureCamBtn");
+
+      if (!video) return;
+
+      // Draw current video frame onto an invisible canvas and convert to JPEG
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      btn.disabled = true;
+      btn.textContent = "Reading Plate...";
+      simResult.className = "result-box";
+      simResult.textContent = `Scanning live camera frame for ${currentFloor} Zone ${currentZone} Slot #${slot}...`;
+
+      canvas.toBlob(async (blob) => {
+        const formData = new FormData();
+        formData.append("floor", currentFloor);
+        formData.append("zone", currentZone);
+        formData.append("slot", slot);
+        formData.append("image", blob, "webcam_snap.jpg");
+
+        try {
+          const res = await fetch("/api/camera-upload-image", {
+            method: "POST",
+            body: formData
+          });
+          const data = await res.json();
+
+          if (res.ok) {
+            simResult.className = "result-box success";
+            simResult.textContent = ` ${data.message}`;
+            loadParkingMap();
+          } else {
+            simResult.className = "result-box error";
+            simResult.textContent = ` ${data.error}`;
+          }
+        } catch (err) {
+          simResult.className = "result-box error";
+          simResult.textContent = " Failed to connect to OCR server.";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Snap Webcam & Park Here";
+        }
+      }, "image/jpeg", 0.9);
     }
 
     function selectZone(floor, zone) {
@@ -854,9 +945,9 @@
       formData.append("image", fileInput.files[0]);
 
       btn.disabled = true;
-      btn.textContent = "⏳ Reading Plate via OCR...";
+      btn.textContent = "Reading Plate via OCR...";
       simResult.className = "result-box";
-      simResult.textContent = "🔍 Scanning uploaded image for license plate characters...";
+      simResult.textContent = " Scanning uploaded image for license plate characters...";
 
       try {
         const res = await fetch("/api/camera-upload-image", {
@@ -867,15 +958,15 @@
 
         if (res.ok) {
           simResult.className = "result-box success";
-          simResult.textContent = `📷 ${data.message}`;
+          simResult.textContent = ` ${data.message}`;
           loadParkingMap();
         } else {
           simResult.className = "result-box error";
-          simResult.textContent = `⚠️ ${data.error}`;
+          simResult.textContent = ` ${data.error}`;
         }
       } catch (err) {
         simResult.className = "result-box error";
-        simResult.textContent = "⚠️ Failed to connect to OCR server.";
+        simResult.textContent = "Failed to connect to OCR server.";
       } finally {
         btn.disabled = false;
         btn.textContent = "📷 Scan Image & Park Car";
@@ -900,11 +991,11 @@
       const data = await res.json();
       if (res.ok) {
         simResult.className = "result-box success";
-        simResult.textContent = `📷 ${data.message}`;
+        simResult.textContent = `${data.message}`;
         loadParkingMap();
       } else {
         simResult.className = "result-box error";
-        simResult.textContent = `⚠️ ${data.error}`;
+        simResult.textContent = `${data.error}`;
       }
     }
 
@@ -925,7 +1016,7 @@
       const data = await res.json();
       if (res.ok) {
         simResult.className = data.camera_online ? "result-box success" : "result-box error";
-        simResult.textContent = data.camera_online ? `🟢 ${data.message}` : `🔴 ${data.message}`;
+        simResult.textContent = data.camera_online ? ` ${data.message}` : `${data.message}`;
         loadParkingMap(true);
       }
     }

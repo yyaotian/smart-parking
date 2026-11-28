@@ -531,7 +531,7 @@
       <button class="zone-btn" onclick="selectZone('B2', 'B')">Basement B2 — Zone B</button>
     </div>
     <div class="rate-note">
-      🇲🇾 Mall Rates: <b>First 15m FREE</b> • 1st Hr: <b>RM 2.00</b> • Next Hrs: <b>RM 1.00/hr</b> • <b>15m Exit Grace</b> after payment
+       Mall Rates: <b>First 15m FREE</b> • 1st Hr: <b>RM 2.00</b> • Next Hrs: <b>RM 1.00/hr</b> • <b>15m Exit Grace</b> after payment
     </div>
   </div>
 
@@ -571,9 +571,9 @@
 
       <div style="font-size: 0.85rem; color: #94a3b8; font-weight: 600;">Select Payment Method:</div>
       <div class="method-grid">
-        <div class="method-btn selected" onclick="selectPayMethod(this, 'TnG eWallet')">💙 TnG eWallet</div>
-        <div class="method-btn" onclick="selectPayMethod(this, 'DuitNow QR')">🩷 DuitNow QR</div>
-        <div class="method-btn" onclick="selectPayMethod(this, 'Visa / Mastercard')">💳 Card</div>
+        <div class="method-btn selected" onclick="selectPayMethod(this, 'TnG eWallet')">TnG eWallet</div>
+        <div class="method-btn" onclick="selectPayMethod(this, 'DuitNow QR')">DuitNow QR</div>
+        <div class="method-btn" onclick="selectPayMethod(this, 'Visa / Mastercard')">Card</div>
       </div>
 
       <label class="confirm-check">
@@ -901,9 +901,9 @@
       if (data.payment_status === "PAID") {
         resultBox.className = "result-box paid-box";
         resultBox.innerHTML = `
-          <span>✅ PAID — ${locText}. Boom gate will open automatically at exit!</span>
+          <span>PAID — ${locText}. Boom gate will open automatically at exit!</span>
           <div class="billing-actions">
-            <span class="grace-timer-pill">⏳ Exit Grace Left: <span id="graceCountdownText">${formatMMSS(data.exit_seconds_left)}</span></span>
+            <span class="grace-timer-pill">Exit Grace Left: <span id="graceCountdownText">${formatMMSS(data.exit_seconds_left)}</span></span>
           </div>
         `;
         startGraceCountdown(data.exit_seconds_left);
@@ -911,7 +911,7 @@
         stopGraceCountdown();
         resultBox.className = "result-box success";
         resultBox.innerHTML = `
-          <span>✅ ${locText}</span>
+          <span>${locText}</span>
           <div class="billing-actions">
             <span class="fee-pill">⏱ ${data.duration} • FREE (Within 15m Grace)</span>
           </div>
@@ -920,7 +920,7 @@
         stopGraceCountdown();
         resultBox.className = "result-box overstay-box";
         resultBox.innerHTML = `
-          <span>⚠️ 15-Min Exit Grace Expired for ${locText}. Please pay extra hour difference:</span>
+          <span>15-Min Exit Grace Expired for ${locText}. Please pay extra hour difference:</span>
           <div class="billing-actions">
             <span class="fee-pill" style="border-color:#f59e0b;">⏱ ${data.duration} • Extra Due: RM ${data.amount_due.toFixed(2)}</span>
             <button class="pay-now-btn" onclick="openPaymentModal()">Pay Difference (RM ${data.amount_due.toFixed(2)})</button>
@@ -931,10 +931,10 @@
         stopGraceCountdown();
         resultBox.className = "result-box success";
         resultBox.innerHTML = `
-          <span>✅ ${locText}</span>
+          <span>${locText}</span>
           <div class="billing-actions">
             <span class="fee-pill">⏱ ${data.duration} • Fee: RM ${data.amount_due.toFixed(2)}</span>
-            <button class="pay-now-btn" onclick="openPaymentModal()">💳 Pay Parking Fee (RM ${data.amount_due.toFixed(2)})</button>
+            <button class="pay-now-btn" onclick="openPaymentModal()">Pay Parking Fee (RM ${data.amount_due.toFixed(2)})</button>
           </div>
         `;
       }
@@ -955,7 +955,7 @@
         targetCar = null;
         stopGraceCountdown();
         resultBox.className = "result-box error";
-        resultBox.innerHTML = `<span>❌ ${data.message}</span>`;
+        resultBox.innerHTML = `<span>${data.message}</span>`;
         loadParkingMap(true);
       }
     }
@@ -996,7 +996,7 @@
       if (!targetCar) return;
       const btn = document.getElementById("confirmPayBtn");
       btn.disabled = true;
-      btn.textContent = "⏳ Processing Payment...";
+      btn.textContent = "Processing Payment...";
 
       const res = await fetch("/api/pay-parking", {
         method: "POST",
